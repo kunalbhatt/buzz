@@ -73,3 +73,30 @@ fn codex_adapter_availability_outdated_for_older_1x_binary() {
         assert!(codex_adapter_is_outdated(&bin));
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn codex_runtime_gate_checks_the_bundled_cli_not_just_the_adapter() {
+    use super::super::codex_adapter_is_outdated_with_path;
+    use std::os::unix::fs::PermissionsExt;
+
+    for (cli_output, outdated) in [
+        ("codex-cli 0.147.0", true),
+        ("codex-cli 0.153.0", false),
+        ("codex-cli 0.154.0", false),
+        // An adapter swallowing the CLI flag must not be mistaken for Codex.
+        ("@agentclientprotocol/codex-acp 1.10.0", true),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("codex-acp");
+        std::fs::write(&bin, format!(
+            "#!/bin/sh\ncase \"$*\" in\n'--version') echo '@agentclientprotocol/codex-acp 1.10.0';;\n'cli -V') echo '{cli_output}';;\n*) exit 1;;\nesac\n"
+        )).unwrap();
+        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(
+            codex_adapter_is_outdated_with_path(&bin, Some("/usr/bin:/bin")),
+            outdated,
+            "{cli_output}"
+        );
+    }
+}

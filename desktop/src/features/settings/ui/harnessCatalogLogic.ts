@@ -157,16 +157,14 @@ export function entryStatusLabel(entry: AcpRuntimeCatalogEntry): string | null {
  * Body copy for the confirmation dialog shown before replacing an
  * already-installed (but outdated) adapter.
  *
- * Codex carries a specific machine-wide caveat about the legacy Zed adapter
- * contract; every other runtime gets generic, runtime-derived copy — Codex
- * package names must never appear for another runtime.
+ * Codex updates the runtime in Buzz’s private install and requires running
+ * agents to restart before using the replacement.
  */
 export function adapterUpdateWarning(entry: AcpRuntimeCatalogEntry): string {
   if (entry.id === "codex") {
     return (
-      "This replaces the machine-wide codex-acp adapter. Older Buzz " +
-      "releases using the legacy adapter may lose community access until " +
-      "@zed-industries/codex-acp@0.16.0 is restored."
+      "This updates the Codex runtime used by Buzz. After updating, " +
+      "restart any running Codex agents to use the new version."
     );
   }
   const adapter = entry.command?.trim() || entry.label;

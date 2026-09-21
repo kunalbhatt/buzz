@@ -67,6 +67,9 @@ async fn run(app: tauri::AppHandle, force: bool) -> Result<Vec<AcpRuntimeCatalog
         if force {
             crate::managed_agents::clear_resolve_cache();
             crate::managed_agents::refresh_login_shell_path();
+            if crate::managed_agents::find_command("codex-acp").is_some() {
+                crate::managed_agents::refresh_codex_release();
+            }
         }
         let custom_dir = app
             .path()

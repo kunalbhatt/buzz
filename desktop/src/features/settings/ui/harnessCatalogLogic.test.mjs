@@ -307,12 +307,12 @@ describe("entryStatusLabel", () => {
 // ── adapterUpdateWarning ─────────────────────────────────────────────────────
 
 describe("adapterUpdateWarning", () => {
-  it("keeps the codex-specific machine-wide caveat for codex", () => {
+  it("explains the Codex update and restart requirement", () => {
     const copy = adapterUpdateWarning(
       entry({ id: "codex", label: "Codex", command: "codex-acp" }),
     );
-    assert.match(copy, /codex-acp/);
-    assert.match(copy, /@zed-industries\/codex-acp@0\.16\.0/);
+    assert.match(copy, /Codex runtime used by Buzz/);
+    assert.match(copy, /restart any running Codex agents/);
   });
 
   it("never leaks codex package copy into other runtimes", () => {

@@ -1167,7 +1167,7 @@ mod tests {
         // Simulate the minimum supported adapter version.
         std::fs::write(
             &bin,
-            "#!/bin/sh\necho '@agentclientprotocol/codex-acp 1.10.0'\nexit 0\n",
+            "#!/bin/sh\nif [ \"$1\" = cli ] && [ \"$2\" = -V ]; then\n  echo 'codex-cli 0.153.0'\nelse\n  echo '@agentclientprotocol/codex-acp 1.10.0'\nfi\n",
         )
         .expect("write script");
         std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755))

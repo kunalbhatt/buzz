@@ -812,24 +812,39 @@ test.describe("Doctor panel state screenshots", () => {
         },
         BUZZ_AGENT_AVAILABLE,
       ],
+      acpRuntimesCatalogAfterInstall: [
+        {
+          ...CODEX_NOT_INSTALLED,
+          availability: "available",
+          auth_status: { status: "logged_in" },
+        },
+      ],
       installAcpRuntimeDelayMs: 250,
     });
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await openSettings(page, "agents");
+    const notice = page.locator("[data-sonner-toast]").filter({
+      hasText: "Codex update available",
+    });
+    await expect(notice).toBeVisible();
+    await waitForAnimations(page);
+    await notice.screenshot({ path: `${SHOTS}/codex-update-notice.png` });
+    await notice.getByRole("button", { name: "Review update" }).click();
 
     await expect(page.getByTestId("doctor-runtime-status-codex")).toHaveText(
       "Update needed",
     );
+    await page.getByRole("button", { name: "Check again" }).click();
+    await expect(notice).toHaveCount(0);
     const updateButton = page.getByTestId("doctor-runtime-install-codex");
     await expect(updateButton).toHaveText("Update");
     await updateButton.click();
 
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("Update Codex adapter?");
-    await expect(dialog).toContainText(
-      "Older Buzz releases using the legacy adapter may lose community access",
-    );
+    await expect(dialog).toContainText("restart any running Codex agents");
+    await waitForAnimations(page);
+    await dialog.screenshot({ path: `${SHOTS}/codex-update-confirmation.png` });
     await expect(page.getByTestId("doctor-runtime-loading-codex")).toHaveCount(
       0,
     );
@@ -838,6 +853,12 @@ test.describe("Doctor panel state screenshots", () => {
     const loading = page.getByTestId("doctor-runtime-loading-codex");
     await expect(loading).toBeVisible();
     await expect(loading).toContainText("Codex installing");
+    await expect(page.getByTestId("doctor-runtime-ready-codex")).toBeVisible();
+    await expect(notice).toHaveCount(0);
+    await waitForAnimations(page);
+    await page.getByTestId("doctor-runtime-codex").screenshot({
+      path: `${SHOTS}/codex-update-ready.png`,
+    });
   });
 
   /**

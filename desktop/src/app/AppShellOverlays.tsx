@@ -1,5 +1,6 @@
 export { TerminalBootstrap } from "@/features/terminal/TerminalBootstrap";
 import * as React from "react";
+import { AgentRuntimeUpdateNotice } from "@/features/agents/AgentRuntimeUpdateNotice";
 
 import type { Channel } from "@/shared/api/types";
 import type { CreateChannelInput } from "@/features/sidebar/lib/useCreateChannelForm";
@@ -94,6 +95,7 @@ export function AppShellOverlays({
 
   return (
     <>
+      <AgentRuntimeUpdateNotice />
       {browseDialogType !== null ? (
         <React.Suspense fallback={null}>
           <ChannelBrowserDialog

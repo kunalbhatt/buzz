@@ -402,6 +402,13 @@ unauthenticated passthrough. No image-reader proxy or tenant isolation exception
 
 ## Keep this file true
 
+Runtime update notices project `adapter_outdated` from the Rust catalog; they
+never compare versions in the frontend. Codex discovery checks both the adapter
+and its actual bundled CLI, and checks npm's stable adapter release with a bounded,
+cached request. Offline checks retain local compatibility checks. The app shell
+offers a Review update action; installation remains explicit through Agent runtimes.
+Notice dismissal is scoped to the mounted community and resets after an update.
+
 **If you change how agent configuration is modeled, rendered, persisted,
 applied, or cleared — update this file in the same PR.** A rule that no longer
 matches the code is worse than no rule; a new pattern that isn't written down
